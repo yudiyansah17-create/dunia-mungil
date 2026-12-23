@@ -50,14 +50,44 @@ function kotakGambar(k, isi) {
   if (!ukuran[k]) { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = isi; defs.append(g); const b = g.getBBox(); g.remove(); ukuran[k] = [b.x - 3, b.y - 3, b.width + 6, b.height + 6]; }
   return ukuran[k];
 }
-Object.keys(RAMBUT).forEach(k => {
-  const n = 'rambut_' + k, r = RAMBUT[k]; if (!ASET[n]) return;
-  const isi = [r.b, r.d, r.a].map(f => f ? f('#888888', '#666666') : '').join('');
-  RAMBUT[k] = { a: c => foto(n, ...kotakGambar(n, isi), 'none', warnai(c)) };
+// Rambut dan baju bergambar baru dipakai setelah gambarnya siap; sebelum itu memakai gambar kode, jadi tokoh tidak pernah botak.
+const siap = {};
+let tundaSiap;
+function siapkan(n, coba = 0) {
+  if (!ASET[n]) return;
+  const i = new Image();
+  i.onload = () => { siap[n] = i; clearTimeout(tundaSiap); tundaSiap = setTimeout(() => S && S.orang.forEach(o => elO.has(o.id) && gambarO(o)), 80); };
+  i.onerror = () => { if (coba < 7) setTimeout(siapkan, 500 * 2 ** coba, n, coba + 1); };
+  i.src = `aset/${n}.webp?v=${ASET[n]}`;
+}
+Object.keys(ASET).filter(n => /^(rambut|baju)_/.test(n)).forEach(n => siapkan(n));
+// gambar lain yang gagal dimuat dicoba lagi
+document.addEventListener('error', e => {
+  const t = e.target, k = t.tagName === 'IMG' ? 'src' : 'href', u = t.getAttribute && t.getAttribute(k), c = +(t.dataset?.coba || 0);
+  if (!u || !u.startsWith('aset/') || c > 6) return;
+  t.dataset.coba = c + 1; setTimeout(() => t.setAttribute(k, u.split('&')[0] + '&c=' + (c + 1)), 500 * 2 ** c);
+}, true);
+// letak tiap rambut di kepala: x, y, lebar, tinggi, lalu 1 = punya bagian belakang (digambar di belakang badan)
+const LETAK_RAMBUT = {
+  panjang: [-1, 24, 241, 271, 1], poni: [11, 24, 220, 270, 1], ikal: [-11, 22, 264, 274, 1], kuncirdua: [-46, 24, 331, 212], bob: [7, 24, 226, 185], kepang: [20, 22, 200, 270],
+  pendek: [10, 24, 218, 131], jabrik: [3, 12, 231, 144], klimis: [11, 24, 218, 132], kribo: [-18, -10, 276, 236], cepoldua: [-6, 8, 250, 188], kuncirkuda: [21, 8, 244, 191],
+};
+defs.insertAdjacentHTML('beforeend', '<clipPath id="rambutDepan"><path d="M-80,-80 H320 V190 H-80Z"/></clipPath>');
+Object.keys(LETAK_RAMBUT).forEach(k => {
+  const n = 'rambut_' + k, lama = RAMBUT[k], [x, y, w, h, blk] = LETAK_RAMBUT[k]; if (!ASET[n]) return;
+  const g = c => foto(n, x, y, w, h, 'none', warnai(c));
+  const isi = k === 'kribo' ? (c, d) => E(120, 128, 108, 84, d) : undefined; // isi sela di balik telinga
+  const baru = isi ? { b: isi, a: g } : blk ? { b: g, a: c => `<g clip-path="url(#rambutDepan)">${g(c)}</g>` } : { a: g };
+  RAMBUT[k] = {};
+  ['a', 'b', 'd'].forEach(q => Object.defineProperty(RAMBUT[k], q, { get: () => (siap[n] ? baru : lama)[q] }));
 });
 Object.keys(ATASAN).forEach(k => {
   const n = 'baju_' + k, f = ATASAN[k].g; if (!ASET[n]) return;
-  ATASAN[k].g = (c, g, a, h) => foto(n, ...kotakGambar(n + h, f('#888888', '#666666', '#999999', h)), 'none', warnai(c));
+  ATASAN[k].g = (c, g, a, h) => {
+    if (!siap[n]) return f(c, g, a, h);
+    const kt = kotakGambar(n + h, f('#888888', '#666666', '#999999', h)), x = n + '_aksen';
+    return foto(n, ...kt, 'none', warnai(c)) + (siap[x] ? foto(x, ...kt, 'none', warnai(a)) : '');
+  };
 });
 function svgBenda(j, p) {
   const b = BENDA[j], n = 'benda_' + j;
