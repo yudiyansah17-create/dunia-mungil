@@ -191,13 +191,15 @@ function gambarOrang(o, pose = 'berdiri', opsi = {}) {
   s += R(107, 184, 26, 26, 8, kg);
   if (!at.gaun) s += bw.rok ? bw.rok(cb, gb, h - 6) : P('M80,268 L160,268 L163,298 Q120,308 77,298Z', cb);
   s += at.g(o.wa, gelap(o.wa), o.wx, h);
-  // lengan
+  // lengan (yang terangkat digambar paling depan, supaya tidak tertutup rambut)
+  let depan = '';
   [0, 1].forEach(i => {
     const angkat = pg[i] && pose !== 'angkat' ? POSE.pegang.l : (pose === 'lambai' && !i ? POSE.berdiri.l : ps.l);
     let t = L(kurva(...angkat), i ? k : k, 21) + C(angkat[2][0], angkat[2][1], 12.5, k);
     const cl = o.atas === 'overall' ? o.wx : (o.atas === 'putri' ? gelap(o.wa) : o.wa);
     if (at.l) t += L(kurva(angkat[0], angkat[1], angkat[2], at.l), gelap(cl, .07), 27);
-    s += `<g class="lengan${i}">${bagian(i, t)}</g>`;
+    const lg = `<g class="lengan${i}">${bagian(i, t)}</g>`;
+    if (pose === 'angkat' || (pose === 'lambai' && i && !pg[i])) depan += lg; else s += lg;
   });
   // kepala
   const hijab = o.rambut === 'hijab';
@@ -219,7 +221,7 @@ function gambarOrang(o, pose = 'berdiri', opsi = {}) {
   const busa = o.busa || 0;
   if (busa) m += [[120, 26, 34], [76, 40, 28], [164, 40, 28], [44, 78, 22], [196, 78, 22], [98, 8, 20], [146, 6, 22]].slice(0, 1 + busa * 2).map(b => C(b[0], b[1], b[2], '#fff') + C(b[0], b[1], b[2], '#d8ecff', 'opacity=".5"') + C(b[0] - 5, b[1] - 6, b[2] * .72, '#fff')).join('');
   if (o.topi && o.topi !== 'tanpa') m += TOPI[o.topi](o.wt, gelap(o.wt));
-  return s + `<g class="kepala">${m}</g>`;
+  return s + `<g class="kepala">${m}</g>` + depan;
 }
 const SKALA = [.62, .78, .92];
 const pilih = a => a[Math.floor(Math.random() * a.length)];
