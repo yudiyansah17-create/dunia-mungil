@@ -9,6 +9,10 @@ const idBaru = () => 'x' + Date.now().toString(36) + (idTerakhir++).toString(36)
 
 /* ---------- Aset gambar dari luar (Gemini). Kalau tidak ada, dipakai gambar kode ---------- */
 const ASET = window.ASET || {};
+Object.entries(window.UKURAN || {}).forEach(([n, [w, h]]) => { // bentuk benda mengikuti gambarnya
+  const b = BENDA[n.slice(6)]; if (!b) return;
+  const s = Math.max(b.w, b.h) / Math.max(w, h); b.w = Math.round(w * s); b.h = Math.round(h * s * (n === 'benda_ceplok' ? .45 : 1)); // telur ceplok rebah
+});
 const foto = (n, x, y, w, h, a = 'none', f = '') => `<image href="aset/${n}.webp?v=${ASET[n]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${a}" ${f}/>`;
 // latar dari Gemini diulang bolak-balik (dicerminkan) supaya sambungannya tidak terlihat
 function latarFoto(n, w) {
@@ -49,7 +53,7 @@ Object.keys(ATASAN).forEach(k => {
 });
 function svgBenda(j, p) {
   const b = BENDA[j], n = 'benda_' + j;
-  return `<svg class="g" width="${b.w}" height="${b.h}" viewBox="0 0 ${b.w} ${b.h}">` + (ASET[n] ? foto(n, 0, 0, b.w, b.h, 'xMidYMax meet') : b.g(p)) + '</svg>';
+  return `<svg class="g" width="${b.w}" height="${b.h}" viewBox="0 0 ${b.w} ${b.h}">` + (ASET[n] ? foto(n, 0, 0, b.w, b.h) : b.g(p)) + '</svg>';
 }
 const svgOrang = (o, pose, kotak = '0 0 240 400', a = '') => `<svg class="g" viewBox="${kotak}" ${a}>${gambarOrang(o, pose)}</svg>`;
 const svgMuka = o => `<svg viewBox="-14 -58 268 268">${gambarOrang({ ...o, pg: [] }, 'berdiri', { bayangan: false })}</svg>`;
