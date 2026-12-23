@@ -9,9 +9,19 @@ const idBaru = () => 'x' + Date.now().toString(36) + (idTerakhir++).toString(36)
 
 /* ---------- Aset gambar dari luar (Gemini). Kalau tidak ada, dipakai gambar kode ---------- */
 const ASET = window.ASET || {};
-const foto = (n, x, y, w, h, a = 'none', f = '') => `<image href="aset/${n}.png?v=${ASET[n]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${a}" ${f}/>`;
+const foto = (n, x, y, w, h, a = 'none', f = '') => `<image href="aset/${n}.webp?v=${ASET[n]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${a}" ${f}/>`;
 // latar dari Gemini diulang bolak-balik (dicerminkan) supaya sambungannya tidak terlihat
-function latarFoto(n, w) { let s = ''; for (let i = 0; i * 1600 < w; i++) s += i % 2 ? `<g transform="translate(${(i + 1) * 1600 + 1} 0) scale(-1 1)">${foto(n, 0, 0, 1602, 900, 'xMidYMid slice')}</g>` : foto(n, i * 1600, 0, 1602, 900, 'xMidYMid slice'); return s; }
+function latarFoto(n, w) {
+  let s = ubinFoto(n, w);
+  if (n === 'latar_taman') { // siang: satu matahari saja; malam: langit gelap, bulan, bintang
+    if (ASET.latar_taman_matahari) s += `<g class="siang">${foto('latar_taman_matahari', 0, 0, 1602, 900, 'xMidYMid slice')}</g>`;
+    s += `<g class="gelap"><defs><linearGradient id="lm" x2="0" y2="1"><stop offset=".45" stop-color="#2f3a86"/><stop offset="1" stop-color="#2f3a86" stop-opacity="0"/></linearGradient></defs>${R(0, 0, w, 520, 0, 'url(#lm)', 'opacity=".85"')}${C(1190, 160, 56, '#fff3b8')}`;
+    for (let i = 0; i < 46; i++) s += BINTANG((i * 397) % w, 30 + (i * 83) % 260, .3 + (i % 3) * .15, '#fff3b8');
+    s += '</g>';
+  }
+  return s;
+}
+function ubinFoto(n, w) { let s = ''; for (let i = 0; i * 1600 < w; i++) s += i % 2 ? `<g transform="translate(${(i + 1) * 1600 + 1} 0) scale(-1 1)">${foto(n, 0, 0, 1602, 900, 'xMidYMid slice')}</g>` : foto(n, i * 1600, 0, 1602, 900, 'xMidYMid slice'); return s; }
 // rambut & baju dari Gemini berwarna abu-abu, lalu diwarnai di sini
 const defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
 defs.setAttribute('style', 'position:absolute;width:0;height:0'); document.body.append(defs);

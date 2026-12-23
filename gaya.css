@@ -125,3 +125,4 @@ svg{display:block;overflow:visible}
 #tanya p{font-size:24px;font-weight:800;margin-bottom:22px}
 #tanya .tb{display:inline-grid;margin:0 14px}
 @media (prefers-reduced-motion:reduce){.awan,.renang,.renang2,.apung .isi,.gedung{animation:none}}
+.siang{transition:opacity .6s}.malam .siang{opacity:0}

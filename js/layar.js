@@ -136,7 +136,7 @@ function peta() {
     b.onclick = () => { Suara.musik(S.musik); Suara.main('buka'); $('#peta').classList.remove('on'); $('#kontrol').hidden = false; masuk(k); }; $('#kota').append(b);
   });
   const y = S.orang.find(o => o.utama) || S.orang[0];
-  $('#jagoan').innerHTML = ASET.tokoh ? `<img src="aset/tokoh.png?v=${ASET.tokoh}" alt="Tokoh utama">` : `<div class="isi">${svgOrang({ ...y, pg: [] }, 'lambai', '-10 -60 260 460')}</div>`;
+  $('#jagoan').innerHTML = ASET.tokoh ? `<img src="aset/tokoh.webp?v=${ASET.tokoh}" alt="Tokoh utama">` : `<div class="isi">${svgOrang({ ...y, pg: [] }, 'lambai', '-10 -60 260 460')}</div>`;
 }
 $('#jagoan').onclick = () => { Suara.musik(S.musik); Suara.main('hai'); goyang($('#jagoan'), 'lompat'); };
 $('#bpeta').onclick = () => { Suara.main('klik'); peta(); };

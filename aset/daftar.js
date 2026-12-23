@@ -1,1 +1,23 @@
-window.ASET = {};
+window.ASET = {
+ "tokoh": 1798002378,
+ "benda_beruang": 1798002378,
+ "benda_bola": 1798002378,
+ "benda_mobil": 1798002378,
+ "benda_robot": 1798002378,
+ "benda_bebek": 1798002378,
+ "benda_pesawat": 1798002378,
+ "benda_gitar": 1798002378,
+ "benda_piano": 1798002378,
+ "benda_kado": 1798002378,
+ "benda_kucing": 1798002378,
+ "benda_anjing": 1798002378,
+ "benda_kelinci": 1798002378,
+ "latar_kamar": 1798002378,
+ "latar_mandi": 1798002378,
+ "latar_tamu": 1798002378,
+ "latar_dapur": 1798002378,
+ "latar_salon": 1798002378,
+ "latar_toko": 1798002378,
+ "latar_taman_matahari": 1798002378,
+ "latar_taman": 1798002378
+};
