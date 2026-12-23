@@ -13,6 +13,14 @@ Object.entries(window.UKURAN || {}).forEach(([n, [w, h]]) => { // bentuk benda m
   const b = BENDA[n.slice(6)]; if (!b) return;
   const s = Math.max(b.w, b.h) / Math.max(w, h); b.w = Math.round(w * s); b.h = Math.round(h * s * (n === 'benda_ceplok' ? .45 : 1)); // telur ceplok rebah
 });
+// perabot bergambar memakai ukuran yang sesuai bentuk gambarnya; titik duduk dan alas ikut diskalakan
+Object.entries({ sofa: [540, 302], toilet: [146, 287], lampu: [140, 410], tongsampah: [92, 135], pohon: [400, 452], gerobakes: [350, 396] }).forEach(([j, [w, h]]) => {
+  const m = PERABOT[j]; if (!ASET['perabot_' + j]) return;
+  const a = w / m.w, b = h / m.h; m.w = w; m.h = h;
+  if (m.duduk) m.duduk = m.duduk.map(d => [d[0] * a, d[1] * b]);
+  if (m.alas) m.alas = m.alas.map(d => [d[0] * a, d[1] * a, d[2] * b]);
+  if (m.cahaya) m.cahaya = [m.cahaya[0] * a, m.cahaya[1] * b];
+});
 const foto = (n, x, y, w, h, a = 'none', f = '') => `<image href="aset/${n}.webp?v=${ASET[n]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${a}" ${f}/>`;
 // latar dari Gemini diulang bolak-balik (dicerminkan) supaya sambungannya tidak terlihat
 function latarFoto(n, w) {
