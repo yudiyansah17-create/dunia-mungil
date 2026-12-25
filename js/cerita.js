@@ -8,8 +8,6 @@ const Cerita = (() => {
   const orangnya = w => w === 'aku' ? S.orang.find(q => q.utama) : rupaWarga(wargaDari(w)), namanya = w => w === 'aku' ? namaku() : HEWAN[w] ? HEWAN[w].nama : wargaDari(w).nama;
   const muka = w => HEWAN[w] ? svgBenda(HEWAN[w].j) : orangnya(w) ? svgMuka({ ...orangnya(w), pg: [] }) : '';
   /* ---------- Kotak percakapan ---------- */
-  // dibacakan hanya dengan suara yang ada di perangkat, supaya teksnya tidak dikirim ke mana pun
-  function baca(t) { const ss = window.speechSynthesis; if (!ss) return; try { ss.cancel(); if (!S.suara || S.baca === false) return; const v = ss.getVoices().find(q => q.localService && /^id/i.test(q.lang)); if (!v) return; const u = new SpeechSynthesisUtterance(t.replace(/\(.*?\)/g, '')); u.voice = v; u.lang = v.lang; u.rate = .95; u.pitch = 1.15; ss.speak(u); } catch (e) { /* suara baca tidak wajib */ } }
   function bicara(d, selesai) { baris = [...d]; usai = selesai; document.body.classList.add('cakap'); C.hidden = false; $('#kabar').classList.remove('on'); lanjut(); }
   function lanjut() {
     clearInterval(ketik); ketik = 0; const q = baris.shift(); if (!q) return tutup(); kini1 = q; const P = C.querySelector('.jawab'); P.innerHTML = ''; C.classList.toggle('memilih', !!q.pilih);
@@ -19,10 +17,10 @@ const Cerita = (() => {
   function tampil(w, t, langsung) {
     if (wargaDari(w) && !st().kenal.includes(w)) { st().kenal.push(w); Level.tambah(5); }
     C.classList.toggle('aku', w === 'aku'); C.querySelector('.foto').innerHTML = muka(w); C.querySelector('.siapa').textContent = namanya(w); const e = C.querySelector('.kata'); penuh = isiNama(t); C.querySelector('.baca').textContent = namanya(w) + ': ' + penuh; Kota.bicara(w);
-    if (langsung) { e.textContent = penuh; return; } Suara.main(w === 'mochi' ? 'meong' : 'hai'); baca(penuh); let i = 0; e.textContent = ''; ketik = setInterval(() => { i += 1; e.textContent = penuh.slice(0, i); if (i >= penuh.length) { clearInterval(ketik); ketik = 0; } }, 24);
+    if (langsung) { e.textContent = penuh; return; } Suara.main(w === 'mochi' ? 'meong' : 'hai'); let i = 0; e.textContent = ''; ketik = setInterval(() => { i += 1; e.textContent = penuh.slice(0, i); if (i >= penuh.length) { clearInterval(ketik); ketik = 0; } }, 24);
   }
   function maju() { if (C.hidden || (kini1 && kini1.pilih)) return; if (ketik) { clearInterval(ketik); ketik = 0; C.querySelector('.kata').textContent = penuh; return; } Suara.main('klik'); lanjut(); }
-  function tutup() { C.hidden = true; document.body.classList.remove('cakap'); if (window.speechSynthesis) speechSynthesis.cancel(); Kota.bicara(null); const f = usai; usai = null; kini1 = null; if (f) f(); }
+  function tutup() { C.hidden = true; document.body.classList.remove('cakap'); Kota.bicara(null); const f = usai; usai = null; kini1 = null; if (f) f(); }
   function batal() { clearInterval(ketik); ketik = 0; baris = []; usai = null; if (!C.hidden) tutup(); }
   C.onclick = maju; addEventListener('keydown', e => { if (!C.hidden && (e.code === 'Space' || e.code === 'Enter') && e.target.tagName !== 'BUTTON') { e.preventDefault(); maju(); } });
   /* ---------- Benda dan hewan cerita di peta ---------- */

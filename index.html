@@ -15,7 +15,7 @@
 <link rel="icon" href="aset/ikon-192.png">
 <link rel="apple-touch-icon" href="aset/ikon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="gaya.css?v=1798171573">
+<link rel="stylesheet" href="gaya.css?v=1798176966">
 </head>
 <body>
 <div id="dunia"><div id="geser"><div id="skala"></div></div></div>
@@ -53,9 +53,10 @@
   <button id="bbangun" hidden aria-label="Bangun kota"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M27,15 L33,21 L15,41 Q11,44 8,41 Q5,38 8,34Z" fill="#fff"/><path d="M17,10 Q26,3 34,9 L43,18 L36,25 L31,20 L27,20 L23,15 Q21,11 17,10Z" fill="#fff"/></svg><span>Baru!</span></button>
   <div id="pasangkan"><b></b><button>Batal</button></div>
   <button class="tb" id="bmabar" aria-label="Main bareng teman" style="--w:#a57cf0"><svg viewBox="0 0 48 48"><circle cx="16" cy="15" r="8" fill="#fff"/><circle cx="33" cy="15" r="8" fill="#fff"/><path d="M3,42 Q3,26 16,26 Q22,26 24.500,30 Q27,26 33,26 Q45,26 45,42Z" fill="#fff"/></svg></button>
-  <button id="teman" aria-label="Lihat temanmu"><i></i><b></b><u></u></button>
+  <button id="teman" aria-label="Lihat temanmu"><span class="wajah"></span><b></b><u></u></button>
   <button class="tb" id="bobrol" aria-label="Emoji dan sapaan" style="--w:#5fc46a"><svg viewBox="0 0 48 48"><path d="M10,6 H38 Q44,6 44,12 V28 Q44,34 38,34 H24 L13,43 V34 H10 Q4,34 4,28 V12 Q4,6 10,6Z" fill="#fff"/><path d="M15,16 v4 M33,16 v4 M16,25 Q24,31 32,25" fill="none" stroke="#3f9b4c" stroke-width="3.6" stroke-linecap="round"/></svg></button>
-  <div id="obrolan" hidden></div><div class="balon" id="baku" hidden></div><div class="balon" id="bteman" hidden></div>
+  <button class="tb" id="bmik" aria-pressed="false" aria-label="Nyalakan mikrofon"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="23" rx="7" fill="#fff"/><path d="M10,22 Q10,35 24,35 Q38,35 38,22 M24,35 V43 M16,43 H32" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path class="coret" d="M8,7 L40,41" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path class="coret" d="M8,7 L40,41" stroke="#e0405a" stroke-width="5" stroke-linecap="round"/></svg></button>
+  <div id="obrolan" hidden></div><div class="nama" id="namaku" hidden></div><div class="balon" id="baku" hidden></div>
   <button class="tb" id="bbuku" aria-label="Buku cerita" style="--w:#ff6f9f"><svg viewBox="0 0 48 48"><path d="M24,14 Q15,7 5,10 V37 Q15,34 24,41 Q33,34 43,37 V10 Q33,7 24,14Z" fill="#fff"/><path d="M24,15 V39 M11,18 L18,20 M11,25 L18,27 M37,18 L30,20 M37,25 L30,27" stroke="#ff6f9f" stroke-width="3.4" stroke-linecap="round"/></svg></button>
   <button id="kmulai" hidden>Jadi penjaga es krim</button>
   <div id="kerja"><button class="tb" id="kselesai" data-ikon="silang" aria-label="Selesai bekerja" style="--w:#b3a8c9"></button><div class="rasa"></div><div class="contong"></div><button class="tb" id="kulang" data-ikon="hapus" aria-label="Ulangi" style="--w:#ff7f8c"></button><button class="tb beri" data-ikon="cek" aria-label="Berikan" style="--w:#5fc46a"></button></div>
@@ -112,38 +113,38 @@
 <div id="mabar" class="lembar" role="dialog" aria-label="Main bareng"><div><h2></h2><button class="tb" id="mbtutup" data-ikon="silang" aria-label="Tutup" style="--w:#b3a8c9"></button><div class="isi" aria-live="polite"></div></div></div>
 <div id="tanya"><div><p></p><button class="tb besar" id="ttidak" data-ikon="silang" aria-label="Tidak" style="--w:#b3a8c9"></button><button class="tb besar" id="tya" data-ikon="cek" aria-label="Ya" style="--w:#5fc46a"></button></div></div>
 
-<script src="aset/balok/daftar.js?v=1798171573"></script>
-<script src="js/orang.js?v=1798171573"></script>
-<script src="js/benda.js?v=1798171573"></script>
-<script src="js/perabot.js?v=1798171573"></script>
-<script src="js/balok.js?v=1798171573"></script>
-<script src="js/tokoh.js?v=1798171573"></script>
+<script src="aset/balok/daftar.js?v=1798176966"></script>
+<script src="js/orang.js?v=1798176966"></script>
+<script src="js/benda.js?v=1798176966"></script>
+<script src="js/perabot.js?v=1798176966"></script>
+<script src="js/balok.js?v=1798176966"></script>
+<script src="js/tokoh.js?v=1798176966"></script>
 <script src="js/model-benda.js"></script>
 <script src="js/model-perabot.js"></script>
 <script src="js/model-kota.js"></script>
-<script src="js/mall.js?v=1798171573"></script>
-<script src="js/ikan.js?v=1798171573"></script>
+<script src="js/mall.js?v=1798176966"></script>
+<script src="js/ikan.js?v=1798176966"></script>
 <script src="js/pasang-balok.js"></script>
-<script src="js/suara.js?v=1798171573"></script>
-<script src="js/warga.js?v=1798171573"></script>
-<script src="js/mesin.js?v=1798171573"></script>
+<script src="js/suara.js?v=1798176966"></script>
+<script src="js/warga.js?v=1798176966"></script>
+<script src="js/mesin.js?v=1798176966"></script>
 <script src="js/three.min.js"></script>
-<script src="js/tiga.js?v=1798171573"></script>
-<script src="js/pendaftar.js?v=1798171573"></script>
-<script src="js/layar.js?v=1798171573"></script>
-<script src="js/kerja.js?v=1798171573"></script>
-<script src="js/analog.js?v=1798171573"></script>
-<script src="js/bangunan.js?v=1798171573"></script>
+<script src="js/tiga.js?v=1798176966"></script>
+<script src="js/pendaftar.js?v=1798176966"></script>
+<script src="js/layar.js?v=1798176966"></script>
+<script src="js/kerja.js?v=1798176966"></script>
+<script src="js/analog.js?v=1798176966"></script>
+<script src="js/bangunan.js?v=1798176966"></script>
 <script src="js/kota-besar.js"></script>
-<script src="js/kota.js?v=1798171573"></script>
-<script src="js/naskah.js?v=1798171573"></script>
-<script src="js/mancing.js?v=1798171573"></script>
-<script src="js/level.js?v=1798171573"></script>
-<script src="js/cerita.js?v=1798171573"></script>
-<script src="js/lanskap.js?v=1798171573"></script>
-<script src="js/simpanan.js?v=1798171573"></script>
-<script src="js/sampul.js?v=1798171573"></script>
-<script src="js/mabar.js?v=1798171573"></script>
+<script src="js/kota.js?v=1798176966"></script>
+<script src="js/naskah.js?v=1798176966"></script>
+<script src="js/mancing.js?v=1798176966"></script>
+<script src="js/level.js?v=1798176966"></script>
+<script src="js/cerita.js?v=1798176966"></script>
+<script src="js/lanskap.js?v=1798176966"></script>
+<script src="js/simpanan.js?v=1798176966"></script>
+<script src="js/sampul.js?v=1798176966"></script>
+<script src="js/mabar.js?v=1798176966"></script>
 <script>gambarKota(); Sampul.buka();</script>
 <script>
 // koneksi putus saat memuat: coba muat ulang, paling banyak 2 kali
