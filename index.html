@@ -5,19 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bloka World">
 <meta name="theme-color" content="#a9e2ff">
-<title>Dunia Mungil</title>
+<title>Bloka World</title>
 <meta name="description" content="Rumah boneka digital: dandani karakter dan main bebas di rumah, salon, toko, dan taman.">
-<meta property="og:title" content="Dunia Mungil">
+<meta property="og:title" content="Bloka World">
 <meta property="og:description" content="Rumah boneka digital: dandani karakter dan main bebas di rumah, salon, toko, dan taman.">
-<link rel="icon" href="ikon.svg">
-<link rel="stylesheet" href="gaya.css?v=1798007843">
+<link rel="icon" href="aset/ikon-192.png">
+<link rel="apple-touch-icon" href="aset/ikon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="gaya.css?v=1798171573">
 </head>
 <body>
 <div id="dunia"><div id="geser"><div id="skala"></div></div></div>
 
 <div id="kontrol" hidden>
-  <div class="kiri-atas"><button class="tb" id="bpeta" data-ikon="peta" aria-label="Kembali ke peta" style="--w:#ff8fc4"></button></div>
+  <div class="kiri-atas"><button class="tb" id="bpeta" data-ikon="peta" aria-label="Kembali ke peta" style="--w:#ff8fc4"></button><div id="koin" aria-label="Koin"><i></i><b>0</b></div><div id="level" role="img"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24,4 L30,17 44,18.500 33.500,28 36.500,42 24,35 11.500,42 14.500,28 4,18.500 18,17Z" fill="#ffcf3d" stroke="#d9920f" stroke-width="3" stroke-linejoin="round"/></svg><b>1</b><span><u></u></span></div></div>
   <div id="ruang"></div>
   <div class="kanan-atas">
     <button class="tb" id="bkuas" data-ikon="kuas" aria-label="Ganti warna dinding" style="--w:#46c7b0"></button>
@@ -26,33 +30,63 @@
   </div>
   <div id="menu">
     <button class="tb" id="bsuara" aria-label="Suara" style="--w:#58b4f2"></button>
+    <button class="tb" id="b3d" aria-label="Tampilan 3D atau 2D" style="--w:#5fc46a"></button>
     <button class="tb" id="bmusik" aria-label="Musik" style="--w:#a57cf0"></button>
     <button class="tb" id="bsapu" data-ikon="sapu" aria-label="Rapikan tempat ini" style="--w:#ff9f5a"></button>
     <button class="tb" id="bpenuh" data-ikon="penuh" aria-label="Layar penuh" style="--w:#7cc95a"></button>
   </div>
+  <div id="kamera">
+    <button class="tb" data-k="ki" data-ikon="putarki" aria-label="Putar kamera ke kiri" style="--w:#58b4f2"></button>
+    <button class="tb" data-k="ka" data-ikon="putarka" aria-label="Putar kamera ke kanan" style="--w:#58b4f2"></button>
+    <button class="tb" data-k="dekat" data-ikon="dekat" aria-label="Dekatkan" style="--w:#7cc95a"></button>
+    <button class="tb" data-k="jauh" data-ikon="jauh" aria-label="Jauhkan" style="--w:#7cc95a"></button>
+  </div>
   <div id="laci"></div>
+  <div id="analog" role="application" aria-label="Analog untuk menjalankan karakter"><i></i></div>
   <button class="tb besar" id="borang" data-ikon="orang" aria-label="Karakter" style="--w:#ff9f5a"></button>
   <button class="tb besar" id="btas" data-ikon="tas" aria-label="Tas" style="--w:#a57cf0"></button>
+  <button id="masuk" hidden></button>
+  <button class="tb" id="bsemua" aria-label="Lihat seluruh peta" style="--w:#58b4f2"><svg viewBox="0 0 48 48"><path d="M8,18 V8 H18 M30,8 H40 V18 M40,30 V40 H30 M18,40 H8 V30" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="5" fill="#fff"/></svg></button>
+  <button class="tb" id="bganti" style="--w:#ff9a3d"><svg class="ipulau" viewBox="0 0 48 48"><path d="M5,37 Q24,24 43,37 Z" fill="#fff"/><path d="M25,31 Q22,22 26,14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M26,14 Q15,7 10,16 M26,14 Q37,7 42,16 M26,14 Q20,16 18,24 M26,14 Q33,16 35,24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><svg class="ikota" viewBox="0 0 48 48"><path d="M5,41 V20 H17 V8 H31 V26 H43 V41 Z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M22,15 h4 M22,23 h4 M22,31 h4 M10,27 h3 M10,34 h3 M35,33 h3" stroke="#ff9a3d" stroke-width="4"/></svg></button>
+  <div id="minta" role="img" hidden></div>
+  <button id="tujuan" hidden><i></i><b></b></button><div id="panah" hidden aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M12,20 H30 V8 L52,30 L30,52 V40 H12Z" fill="#ffcf3d" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg></div>
+  <button id="bbangun" hidden aria-label="Bangun kota"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M27,15 L33,21 L15,41 Q11,44 8,41 Q5,38 8,34Z" fill="#fff"/><path d="M17,10 Q26,3 34,9 L43,18 L36,25 L31,20 L27,20 L23,15 Q21,11 17,10Z" fill="#fff"/></svg><span>Baru!</span></button>
+  <div id="pasangkan"><b></b><button>Batal</button></div>
+  <button class="tb" id="bmabar" aria-label="Main bareng teman" style="--w:#a57cf0"><svg viewBox="0 0 48 48"><circle cx="16" cy="15" r="8" fill="#fff"/><circle cx="33" cy="15" r="8" fill="#fff"/><path d="M3,42 Q3,26 16,26 Q22,26 24.500,30 Q27,26 33,26 Q45,26 45,42Z" fill="#fff"/></svg></button>
+  <button id="teman" aria-label="Lihat temanmu"><i></i><b></b><u></u></button>
+  <button class="tb" id="bobrol" aria-label="Emoji dan sapaan" style="--w:#5fc46a"><svg viewBox="0 0 48 48"><path d="M10,6 H38 Q44,6 44,12 V28 Q44,34 38,34 H24 L13,43 V34 H10 Q4,34 4,28 V12 Q4,6 10,6Z" fill="#fff"/><path d="M15,16 v4 M33,16 v4 M16,25 Q24,31 32,25" fill="none" stroke="#3f9b4c" stroke-width="3.6" stroke-linecap="round"/></svg></button>
+  <div id="obrolan" hidden></div><div class="balon" id="baku" hidden></div><div class="balon" id="bteman" hidden></div>
+  <button class="tb" id="bbuku" aria-label="Buku cerita" style="--w:#ff6f9f"><svg viewBox="0 0 48 48"><path d="M24,14 Q15,7 5,10 V37 Q15,34 24,41 Q33,34 43,37 V10 Q33,7 24,14Z" fill="#fff"/><path d="M24,15 V39 M11,18 L18,20 M11,25 L18,27 M37,18 L30,20 M37,25 L30,27" stroke="#ff6f9f" stroke-width="3.4" stroke-linecap="round"/></svg></button>
+  <button id="kmulai" hidden>Jadi penjaga es krim</button>
+  <div id="kerja"><button class="tb" id="kselesai" data-ikon="silang" aria-label="Selesai bekerja" style="--w:#b3a8c9"></button><div class="rasa"></div><div class="contong"></div><button class="tb" id="kulang" data-ikon="hapus" aria-label="Ulangi" style="--w:#ff7f8c"></button><button class="tb beri" data-ikon="cek" aria-label="Berikan" style="--w:#5fc46a"></button></div>
+  <div id="pesan" role="img" hidden></div><div id="harga" hidden><i></i><b>0</b></div><div id="kabar" role="status"></div>
   <button class="tb" id="pensil" data-ikon="pensil" aria-label="Dandani" style="--w:#ff6f9f" hidden></button>
 </div>
 
 <div id="peta">
-  <svg class="langit" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <rect width="1600" height="900" fill="#a9e2ff"/><circle cx="1330" cy="150" r="70" fill="#ffdf6b"/><circle cx="1330" cy="150" r="96" fill="#ffdf6b" opacity=".35"/>
-    <g class="awan" fill="#fff"><ellipse cx="300" cy="170" rx="110" ry="36"/><circle cx="260" cy="140" r="44"/><circle cx="330" cy="130" r="54"/></g>
-    <g class="awan b" fill="#fff"><ellipse cx="960" cy="110" rx="90" ry="28"/><circle cx="930" cy="88" r="36"/><circle cx="985" cy="80" r="42"/></g>
-    <path d="M0,560 Q260,400 560,540 T1100,520 T1600,540 L1600,900 L0,900Z" fill="#b5e6a0"/><path d="M0,680 Q400,590 800,670 T1600,660 L1600,900 L0,900Z" fill="#97d982"/>
-    <path d="M0,820 Q400,760 800,810 T1600,800 L1600,860 Q1200,880 800,866 T0,880Z" fill="#ffe7b8"/>
-  </svg>
-  <h1>Dunia Mungil</h1>
+  <div class="langit" aria-hidden="true"></div>
+  <h1><img src="aset/logo.webp" alt="Bloka World"></h1>
   <div id="kota"></div>
-  <button id="jagoan" aria-label="Tokoh utama"></button>
+</div>
+
+<div id="sampul">
+  <img class="latar" src="aset/sampul.webp" alt="">
+  <div class="gelapkiri"></div>
+  <div class="isi-sampul">
+    <img class="logo" src="aset/logo.webp" alt="Bloka World">
+    <p>Bikin ceritamu sendiri</p>
+    <button id="smain"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13,8 L39,24 L13,40Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg><span>Mulai Main</span></button>
+    <div class="dua"><button id="stokoh"><b data-ikon="orang"></b><span>Karakterku</span></button><button id="smalam"><b data-ikon="bulan"></b><span>Main Malam</span></button><button id="ssimpan"><b data-ikon="simpanan"></b><span>Simpanan</span></button></div>
+  </div>
+  <div class="pojok"><button id="ssuara" aria-label="Suara"></button><button id="spenuh" data-ikon="penuh" aria-label="Layar penuh"></button></div>
 </div>
 
 <div id="dandan">
   <div class="panggung">
+    <h2>Buat karaktermu!</h2>
     <div id="boneka"></div>
-    <input id="nama" maxlength="12" placeholder="Nama" autocomplete="off" aria-label="Nama karakter">
+    <input id="nama" maxlength="12" placeholder="Nama" autocomplete="off" aria-label="Nama karakter" aria-describedby="catatan">
+    <p id="catatan"></p>
     <div class="aksi">
       <button class="tb" id="dbatal" data-ikon="silang" aria-label="Batal" style="--w:#b3a8c9"></button>
       <button class="tb" id="dhapus" data-ikon="hapus" aria-label="Hapus karakter" style="--w:#ff7f8c"></button>
@@ -63,15 +97,54 @@
   <div class="lemari"><div id="tabs"></div><div id="pilihan"></div><div id="warna"></div></div>
 </div>
 
+<div id="simpanan" role="dialog" aria-label="Simpanan"><div><h2>Pilih karaktermu</h2><div class="kartu3"></div><p>Tersimpan otomatis di perangkat ini.</p><button class="tb" id="stutup" data-ikon="silang" aria-label="Tutup" style="--w:#b3a8c9"></button></div></div>
+
+<div id="cakap" hidden><div class="foto" aria-hidden="true"></div><div class="kotak"><b class="siapa"></b><p class="kata" aria-hidden="true"></p><span class="baca" aria-live="polite"></span><div class="jawab"></div><svg class="lagi" viewBox="0 0 40 40" aria-hidden="true"><path d="M8,13 L20,27 L32,13Z" fill="#ff6f9f" stroke="#ff6f9f" stroke-width="6" stroke-linejoin="round"/></svg></div></div>
+<div id="bangun" class="lembar" role="dialog" aria-label="Bangun kota"><div><h2></h2><button class="tb" id="bgtutup" data-ikon="silang" aria-label="Tutup" style="--w:#b3a8c9"></button><div class="gulung dagang"></div></div></div>
+<div id="naik" class="lembar"><div><i class="ikon"></i><h2></h2><p></p><button>Asyik!</button></div></div>
+<div id="mancing"><p role="status"></p><button id="mlempar"></button><button class="tb" id="mselesai" data-ikon="silang" aria-label="Selesai memancing" style="--w:#6f6985"></button></div>
+<div id="dapat" hidden><i></i><b></b><p></p><div><button id="mcukup">Selesai</button><button id="mlagi">Mancing lagi</button></div></div>
+<div id="tamat" class="lembar"><div><i class="ikon"></i><h2></h2><p></p><button>Lanjut</button></div></div>
+<div id="buku" class="lembar" role="dialog" aria-label="Buku cerita"><div><h2>Buku Cerita</h2><button class="tb" id="btutup" data-ikon="silang" aria-label="Tutup" style="--w:#b3a8c9"></button><div class="gulung"><div class="bab"></div><h3>Teman yang kamu kenal <b></b></h3><div class="teman"></div><h3 class="h3ikan">Ikan tangkapanku</h3><div class="teman ikanku"></div></div></div></div>
+<div id="pasang" class="lembar"><div><h2>Main satu layar penuh</h2><p>Browser ini belum bisa layar penuh lewat tombol.</p><ol><li>Tekan tombol Bagikan di browser.</li><li>Pilih "Tambahkan ke Layar Utama".</li><li>Buka Bloka World dari ikon barunya.</li></ol><button>Mengerti</button></div></div>
+<div id="putar"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="38" y="16" width="44" height="80" rx="10" fill="#fff"/><rect x="45" y="26" width="30" height="56" rx="4" fill="#a57cf0"/><path d="M14,66 A48,48 0 0 0 58,110 M50,100 L60,110 L49,118" fill="none" stroke="#ffcf3d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><p>Putar layarnya, yuk!</p><button>Layar penuh</button></div>
+
+<div id="mabar" class="lembar" role="dialog" aria-label="Main bareng"><div><h2></h2><button class="tb" id="mbtutup" data-ikon="silang" aria-label="Tutup" style="--w:#b3a8c9"></button><div class="isi" aria-live="polite"></div></div></div>
 <div id="tanya"><div><p></p><button class="tb besar" id="ttidak" data-ikon="silang" aria-label="Tidak" style="--w:#b3a8c9"></button><button class="tb besar" id="tya" data-ikon="cek" aria-label="Ya" style="--w:#5fc46a"></button></div></div>
 
-<script src="aset/daftar.js?v=1798007843"></script>
-<script src="js/orang.js?v=1798007843"></script>
-<script src="js/benda.js?v=1798007843"></script>
-<script src="js/perabot.js?v=1798007843"></script>
-<script src="js/suara.js?v=1798007843"></script>
-<script src="js/mesin.js?v=1798007843"></script>
-<script src="js/layar.js?v=1798007843"></script>
+<script src="aset/balok/daftar.js?v=1798171573"></script>
+<script src="js/orang.js?v=1798171573"></script>
+<script src="js/benda.js?v=1798171573"></script>
+<script src="js/perabot.js?v=1798171573"></script>
+<script src="js/balok.js?v=1798171573"></script>
+<script src="js/tokoh.js?v=1798171573"></script>
+<script src="js/model-benda.js"></script>
+<script src="js/model-perabot.js"></script>
+<script src="js/model-kota.js"></script>
+<script src="js/mall.js?v=1798171573"></script>
+<script src="js/ikan.js?v=1798171573"></script>
+<script src="js/pasang-balok.js"></script>
+<script src="js/suara.js?v=1798171573"></script>
+<script src="js/warga.js?v=1798171573"></script>
+<script src="js/mesin.js?v=1798171573"></script>
+<script src="js/three.min.js"></script>
+<script src="js/tiga.js?v=1798171573"></script>
+<script src="js/pendaftar.js?v=1798171573"></script>
+<script src="js/layar.js?v=1798171573"></script>
+<script src="js/kerja.js?v=1798171573"></script>
+<script src="js/analog.js?v=1798171573"></script>
+<script src="js/bangunan.js?v=1798171573"></script>
+<script src="js/kota-besar.js"></script>
+<script src="js/kota.js?v=1798171573"></script>
+<script src="js/naskah.js?v=1798171573"></script>
+<script src="js/mancing.js?v=1798171573"></script>
+<script src="js/level.js?v=1798171573"></script>
+<script src="js/cerita.js?v=1798171573"></script>
+<script src="js/lanskap.js?v=1798171573"></script>
+<script src="js/simpanan.js?v=1798171573"></script>
+<script src="js/sampul.js?v=1798171573"></script>
+<script src="js/mabar.js?v=1798171573"></script>
+<script>gambarKota(); Sampul.buka();</script>
 <script>
 // koneksi putus saat memuat: coba muat ulang, paling banyak 2 kali
 (() => {

@@ -1,123 +1,44 @@
 // Mesin main: menaruh benda, menyeret, duduk, makan, memasak, menyimpan.
 const $ = q => document.querySelector(q);
-const KUNCI = 'dunia-mungil-1';
+const KUNCI = 'dunia-mungil-1', KUNCI_LAMA = 'dunia-mungil-1'; // simpanan lama tetap terbaca
 const elD = $('#dunia'), elG = $('#geser'), elS = $('#skala');
 let S, kini = null, kam = 0, laju = 0, skala = 1, lebar = 0, idTerakhir = 0;
 const jari = new Map();          // jari yang sedang menyentuh layar
 let perabot = [], elB = new Map(), elO = new Map();
 const idBaru = () => 'x' + Date.now().toString(36) + (idTerakhir++).toString(36);
 
-/* ---------- Aset gambar dari luar (Gemini). Kalau tidak ada, dipakai gambar kode ---------- */
-const ASET = window.ASET || {};
-Object.entries(window.UKURAN || {}).forEach(([n, [w, h]]) => { // bentuk benda mengikuti gambarnya
-  const b = BENDA[n.slice(6)]; if (!b) return;
-  const s = Math.max(b.w, b.h) / Math.max(w, h); b.w = Math.round(w * s); b.h = Math.round(h * s * (n === 'benda_ceplok' ? .45 : 1)); // telur ceplok rebah
-});
-// perabot bergambar memakai ukuran yang sesuai bentuk gambarnya; titik duduk dan alas ikut diskalakan
-Object.entries({ sofa: [540, 302], toilet: [146, 287], lampu: [140, 410], tongsampah: [92, 135], pohon: [400, 452], gerobakes: [350, 396] }).forEach(([j, [w, h]]) => {
-  const m = PERABOT[j]; if (!ASET['perabot_' + j]) return;
-  const a = w / m.w, b = h / m.h; m.w = w; m.h = h;
-  if (m.duduk) m.duduk = m.duduk.map(d => [d[0] * a, d[1] * b]);
-  if (m.alas) m.alas = m.alas.map(d => [d[0] * a, d[1] * a, d[2] * b]);
-  if (m.cahaya) m.cahaya = [m.cahaya[0] * a, m.cahaya[1] * b];
-});
-const foto = (n, x, y, w, h, a = 'none', f = '') => `<image href="aset/${n}.webp?v=${ASET[n]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${a}" ${f}/>`;
-// latar dari Gemini diulang bolak-balik (dicerminkan) supaya sambungannya tidak terlihat
-function latarFoto(n, w) {
-  let s = ubinFoto(n, w);
-  if (n === 'latar_taman') { // siang: satu matahari saja; malam: langit gelap, bulan, bintang
-    if (ASET.latar_taman_matahari) s += `<g class="siang">${foto('latar_taman_matahari', 0, 0, 1602, 900, 'xMidYMid slice')}</g>`;
-    s += `<g class="gelap"><defs><linearGradient id="lm" x2="0" y2="1"><stop offset=".45" stop-color="#2f3a86"/><stop offset="1" stop-color="#2f3a86" stop-opacity="0"/></linearGradient></defs>${R(0, 0, w, 520, 0, 'url(#lm)', 'opacity=".85"')}${C(1190, 160, 56, '#fff3b8')}`;
-    for (let i = 0; i < 46; i++) s += BINTANG((i * 397) % w, 30 + (i * 83) % 260, .3 + (i % 3) * .15, '#fff3b8');
-    s += '</g>';
-  }
-  return s;
-}
-function ubinFoto(n, w) { let s = ''; for (let i = 0; i * 1600 < w; i++) s += i % 2 ? `<g transform="translate(${(i + 1) * 1600 + 1} 0) scale(-1 1)">${foto(n, 0, 0, 1602, 900, 'xMidYMid slice')}</g>` : foto(n, i * 1600, 0, 1602, 900, 'xMidYMid slice'); return s; }
-// rambut & baju dari Gemini berwarna abu-abu, lalu diwarnai di sini
-const defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-defs.setAttribute('style', 'position:absolute;width:0;height:0'); document.body.append(defs);
-function warnai(c) {
-  const id = 'w' + c.slice(1);
-  if (!defs.querySelector('#' + id)) {
-    const m = [0, 1, 2].map(i => { const v = (c.length === 4 ? parseInt(c[i + 1] + c[i + 1], 16) : parseInt(c.slice(1 + i * 2, 3 + i * 2), 16)) / 255 * 1.2; return `${.3 * v} ${.59 * v} ${.11 * v} 0 .02`; }).join(' ');
-    defs.insertAdjacentHTML('beforeend', `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix values="${m} 0 0 0 1 0"/></filter>`);
-  }
-  return `filter="url(#${id})"`;
-}
-const ukuran = {};
-function kotakGambar(k, isi) {
-  if (!ukuran[k]) { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = isi; defs.append(g); const b = g.getBBox(); g.remove(); ukuran[k] = [b.x - 3, b.y - 3, b.width + 6, b.height + 6]; }
-  return ukuran[k];
-}
-// Rambut dan baju bergambar baru dipakai setelah gambarnya siap; sebelum itu memakai gambar kode, jadi tokoh tidak pernah botak.
-const siap = {};
-let tundaSiap;
-function siapkan(n, coba = 0) {
-  if (!ASET[n]) return;
-  const i = new Image();
-  i.onload = () => { siap[n] = i; clearTimeout(tundaSiap); tundaSiap = setTimeout(() => S && S.orang.forEach(o => elO.has(o.id) && gambarO(o)), 80); };
-  i.onerror = () => { if (coba < 7) setTimeout(siapkan, 500 * 2 ** coba, n, coba + 1); };
-  i.src = `aset/${n}.webp?v=${ASET[n]}`;
-}
-Object.keys(ASET).filter(n => /^(rambut|baju)_/.test(n)).forEach(n => siapkan(n));
-// gambar lain yang gagal dimuat dicoba lagi
+// gambar yang gagal dimuat dicoba lagi
 document.addEventListener('error', e => {
   const t = e.target, k = t.tagName === 'IMG' ? 'src' : 'href', u = t.getAttribute && t.getAttribute(k), c = +(t.dataset?.coba || 0);
   if (!u || !u.startsWith('aset/') || c > 6) return;
   t.dataset.coba = c + 1; setTimeout(() => t.setAttribute(k, u.split('&')[0] + '&c=' + (c + 1)), 500 * 2 ** c);
 }, true);
-// letak tiap rambut di kepala: x, y, lebar, tinggi, lalu 1 = punya bagian belakang (digambar di belakang badan)
-const LETAK_RAMBUT = {
-  panjang: [-1, 24, 241, 271, 1], poni: [11, 24, 220, 270, 1], ikal: [-11, 22, 264, 274, 1], kuncirdua: [-46, 24, 331, 212], bob: [7, 24, 226, 185], kepang: [20, 22, 200, 270],
-  pendek: [10, 24, 218, 131], jabrik: [3, 12, 231, 144], klimis: [11, 24, 218, 132], kribo: [-18, -10, 276, 236], cepoldua: [-6, 8, 250, 188], kuncirkuda: [21, 8, 244, 191],
-};
-defs.insertAdjacentHTML('beforeend', '<clipPath id="rambutDepan"><path d="M-80,-80 H320 V190 H-80Z"/></clipPath>');
-Object.keys(LETAK_RAMBUT).forEach(k => {
-  const n = 'rambut_' + k, lama = RAMBUT[k], [x, y, w, h, blk] = LETAK_RAMBUT[k]; if (!ASET[n]) return;
-  const g = c => foto(n, x, y, w, h, 'none', warnai(c));
-  const isi = k === 'kribo' ? (c, d) => E(120, 128, 108, 84, d) : undefined; // isi sela di balik telinga
-  const baru = isi ? { b: isi, a: g } : blk ? { b: g, a: c => `<g clip-path="url(#rambutDepan)">${g(c)}</g>` } : { a: g };
-  RAMBUT[k] = {};
-  ['a', 'b', 'd'].forEach(q => Object.defineProperty(RAMBUT[k], q, { get: () => (siap[n] ? baru : lama)[q] }));
-});
-Object.keys(ATASAN).forEach(k => {
-  const n = 'baju_' + k, f = ATASAN[k].g; if (!ASET[n]) return;
-  ATASAN[k].g = (c, g, a, h) => {
-    if (!siap[n]) return f(c, g, a, h);
-    const kt = kotakGambar(n + h, f('#888888', '#666666', '#999999', h)), x = n + '_aksen';
-    return foto(n, ...kt, 'none', warnai(c)) + (siap[x] ? foto(x, ...kt, 'none', warnai(a)) : '');
-  };
-});
-function svgBenda(j, p) {
-  const b = BENDA[j], n = 'benda_' + j;
-  return `<svg class="g" width="${b.w}" height="${b.h}" viewBox="0 0 ${b.w} ${b.h}">` + (ASET[n] ? foto(n, 0, 0, b.w, b.h) : b.g(p)) + '</svg>';
-}
+function svgBenda(j, p) { const b = BENDA[j]; return `<svg class="g" width="${b.w}" height="${b.h}" viewBox="0 0 ${b.w} ${b.h}">${b.g(p)}</svg>`; }
 const svgOrang = (o, pose, kotak = '0 0 240 400', a = '') => `<svg class="g" viewBox="${kotak}" ${a}>${gambarOrang(o, pose)}</svg>`;
 const svgMuka = o => `<svg viewBox="-14 -58 268 268">${gambarOrang({ ...o, pg: [] }, 'berdiri', { bayangan: false })}</svg>`;
 
 /* ---------- Simpan & muat ---------- */
+// tokoh utama tidak ada di sini: pemain membuatnya sendiri saat pertama main (Dandan.awal)
 function dunaAwal() {
   const o = (x) => ({ id: idBaru(), nama: '', tempat: null, x: 0, y: 800, pose: 'berdiri', pg: [null, null], bibir: '', riasan: 'tanpa', mata: 'bulat', wm: '#3b2a33', mulut: 'senyum', topi: 'tanpa', wt: '#ff6f7d', kaca: 'tanpa', wk: '#ff6f9f', ...x });
-  return {
+  return lengkapiWarga({
     v: 1, suara: true, musik: true, malam: false, tema: {}, tas: [], benda: {}, st: {},
     orang: [
-      o({ nama: '', utama: 1, u: 0, tempat: 'rumah', x: 640, y: 845, kulit: 1, rambut: 'panjang', wr: '#55352a', mata: 'lentik', wm: '#7a4a2a', mulut: 'ketawa', riasan: 'pipi', atas: 'gaun', wa: '#ff8fc4', wx: '#ffffff', bawah: 'rok', wb: '#ff8fc4', sepatu: 'flat', ws: '#ff6f7d', topi: 'pita', wt: '#ff6f7d' }),
       o({ u: 1, tempat: 'rumah', x: 5330, y: 850, kulit: 1, rambut: 'hijab', wr: '#a57cf0', mata: 'lentik', bibir: '#d9506f', atas: 'batik', wa: '#ffd257', wx: '#ffffff', bawah: 'sarung', wb: '#a57cf0', sepatu: 'flat', ws: '#ffffff' }),
       o({ u: 2, tempat: 'rumah', x: 3560, y: 850, kulit: 2, rambut: 'pendek', wr: '#2e2430', atas: 'kemeja', wa: '#58b4f2', wx: '#ffffff', bawah: 'panjang', wb: '#4a4763', sepatu: 'sneaker', ws: '#ff9f5a' }),
       o({ u: 0, tempat: 'taman', x: 900, y: 860, kulit: 2, rambut: 'jabrik', wr: '#2e2430', mulut: 'melet', atas: 'bola', wa: '#ff6f7d', wx: '#ffffff', bawah: 'pendek', wb: '#5a78e8', sepatu: 'sneaker', ws: '#8ed46b' }),
       o({ u: 1, tempat: 'salon', x: 1200, y: 860, kulit: 0, rambut: 'cepoldua', wr: '#ff7fb0', mata: 'besar', wm: '#8d62d6', atas: 'overall', wa: '#46c7b0', wx: '#ffffff', bawah: 'jeans', wb: '#46c7b0', sepatu: 'boots', ws: '#ffd257' }),
       o({ u: 2, tempat: 'toko', x: 2290, y: 850, kulit: 4, rambut: 'kribo', wr: '#2e2430', mulut: 'ketawa', atas: 'garis', wa: '#ffffff', wx: '#46c7b0', bawah: 'jeans', wb: '#5a78e8', sepatu: 'sneaker', ws: '#ff6f7d' }),
     ],
-  };
+  });
 }
-function muat() {
-  try { S = JSON.parse(localStorage.getItem(KUNCI)); } catch (e) { S = null; }
-  if (!S || S.v !== 1 || !S.orang) S = dunaAwal();
-}
+// tiga slot; slot pertama memakai kunci lama supaya permainan yang sudah ada tetap terbaca
+const SLOT = [KUNCI, KUNCI + '-b', KUNCI + '-c'], KUNCI_SLOT = 'bloka-slot'; let slot = 0;
+function bacaSlot(i) { try { const s = JSON.parse(localStorage.getItem(SLOT[i]) || (i ? 'null' : localStorage.getItem(KUNCI_LAMA))); if (!s || s.v !== 1 || !s.orang) return null; s.orang = s.orang.filter(o => !o.tamu); return lengkapiWarga(s); } catch (e) { return null; } }
+function muat() { try { slot = +localStorage.getItem(KUNCI_SLOT) || 0; } catch (e) { /* */ } if (!SLOT[slot]) slot = 0; S = bacaSlot(slot) || dunaAwal(); }
 let tundaSimpan;
 function simpan() { clearTimeout(tundaSimpan); tundaSimpan = setTimeout(simpanKini, 500); }
-function simpanKini() { try { localStorage.setItem(KUNCI, JSON.stringify(S)); } catch (e) { /* penyimpanan penuh / dimatikan */ } }
+function simpanKini() { try { localStorage.setItem(SLOT[slot], JSON.stringify(S)); localStorage.setItem(KUNCI_SLOT, slot); } catch (e) { /* penyimpanan penuh / dimatikan */ } }
 window.addEventListener('pagehide', simpanKini);
 
 /* ---------- Membangun tempat ---------- */
@@ -129,6 +50,7 @@ function bendaAwal(t) {
   return b;
 }
 function masuk(t) {
+  Kota.tutup();
   kini = t; S.kini = t; elS.innerHTML = ''; elB.clear(); elO.clear(); jari.clear();
   const baru = !S.benda[t]; if (baru) S.benda[t] = bendaAwal(t);
   const T0 = TEMPAT[t]; lebar = 0;
@@ -154,18 +76,18 @@ function masuk(t) {
   ukur();
   const y = diSini().find(o => o.utama) || diSini()[0];
   kam = y ? y.x - innerWidth / skala / 2 : 0; geser(0);
-  if (window.UI) UI.ruang();
+  UI.ruang(); Kerja.pindahTempat();
   simpan();
 }
 function buat(k, isi = '') { const d = document.createElement('div'); d.className = k; d.innerHTML = isi; return d; }
 function gambarRuang(r) {
-  const tema = S.tema[r.n] ?? r.tema, n = 'latar_' + r.n;
+  const tema = S.tema[r.n] ?? r.tema;
   r.el.style.width = r.w + 'px';
-  r.el.innerHTML = `<svg width="${r.w}" height="900" viewBox="0 0 ${r.w} 900">` + (ASET[n] && S.tema[r.n] === undefined ? latarFoto(n, r.w) : r.luar ? latarTaman(r.w) : latarRuang(r.w, tema, r.motif, r.ubin)) + '</svg>';
+  r.el.innerHTML = `<svg width="${r.w}" height="900" viewBox="0 0 ${r.w} 900">` + (r.luar ? latarTaman(r.w) : latarRuang(r.w, tema, r.motif, r.ubin)) + '</svg>';
 }
 function gambarPerabot(f) {
-  const m = f.m, sv = i => `<svg class="g" width="${m.w}" height="${m.h}" viewBox="0 0 ${m.w} ${m.h}">${i}</svg>`, n = 'perabot_' + f.j;
-  f.el.innerHTML = sv(ASET[n] ? foto(n, 0, 0, m.w, m.h) : m.g(f.st));
+  const m = f.m, sv = i => `<svg class="g" width="${m.w}" height="${m.h}" viewBox="0 0 ${m.w} ${m.h}">${i}</svg>`;
+  f.el.innerHTML = sv(m.g(f.st));
   if (f.dpn) f.dpn.innerHTML = sv(m.depan(f.st));
   if (f.chy) f.chy.classList.toggle('on', !!f.st.nyala);
   if (m.pintu) daftar().forEach(b => { if (b.d === f.id && elB.get(b.id)) elB.get(b.id).style.display = f.st.buka ? '' : 'none'; });
@@ -228,19 +150,23 @@ function geser(d) {
   kam = Math.max(0, Math.min(lebar - innerWidth / skala, kam + d));
   elG.style.transform = `translate3d(${-kam * skala}px,0,0)`; elS.style.transform = `scale(${skala})`;
 }
-const kedunia = e => [e.clientX / skala + kam, e.clientY / skala];
+const TIGAon = e => window.TIGA && TIGA.on && !(e && e._tiga); // tampilan 3D sedang dipakai
+const kedunia = e => (TIGAon(e) ? TIGA.titik(e) : [e.clientX / skala + kam, e.clientY / skala]);
 
 /* ---------- Efek kecil ---------- */
 function percik(x, y, jenis = 'hati', n = 5) {
   const G = { hati: () => HATI(20, 20, 1.5, pilih(['#ff6f93', '#ff9fcb'])), bintang: () => BINTANG(20, 20, 1.2, pilih(['#ffd257', '#ffb13d'])), nada: () => L('M14,28 L14,10 L28,6 L28,24', pilih(WARNA), 4) + C(10, 28, 5, '#a57cf0') + C(24, 24, 5, '#a57cf0'), air: () => P('M20,6 C28,18 30,22 30,26 A10,10 0 0 1 10,26 C10,22 12,18 20,6Z', '#7fd0ff'), busa: () => C(20, 20, 13, '#e3f5ff') + C(16, 16, 5, '#fff'), pita: () => R(12, 14, 16, 9, 3, pilih(WARNA)), zz: () => `<text x="8" y="30" font-size="30" font-weight="900" fill="#8f7bd6" font-family="Verdana,sans-serif">z</text>`, asap: () => C(20, 20, 13, '#ffffff', 'opacity=".8"'), koin: () => C(20, 20, 13, '#ffd257') + C(20, 20, 8, '#f2b23a'), kupu: () => P('M20,20 C4,2 0,20 12,24 C4,32 14,38 20,24 C26,38 36,32 28,24 C40,20 36,2 20,20Z', pilih(WARNA)) }[jenis];
+  const w3 = TIGAon(); if (w3) [x, y] = TIGA.tempat(x, y);
   for (let i = 0; i < n; i++) {
-    const e = buat('percik', `<svg width="40" height="40">${G()}</svg>`); e.style.left = x - 20 + 'px'; e.style.top = y - 20 + 'px'; elS.append(e);
+    const e = buat('percik', `<svg width="40" height="40">${G()}</svg>`); e.style.left = x - 20 + 'px'; e.style.top = y - 20 + 'px'; (w3 ? $('#lapis3') : elS).append(e);
     const a = Math.random() * 6.28, r = 40 + Math.random() * 80;
     const dx = Math.cos(a) * r, dy = jenis === 'air' ? 60 + r : -Math.abs(Math.sin(a) * r) - 50;
     e.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: `translate(${dx * .7}px,${dy * .8}px) scale(1.2)`, opacity: 1, offset: .6 }, { transform: `translate(${dx}px,${dy}px) scale(.6)`, opacity: 0 }], { duration: 900 + Math.random() * 500, easing: 'ease-out' }).onfinish = () => e.remove();
   }
 }
-const goyang = (el, k) => { const i = el && el.querySelector('.isi'); if (!i) return; i.classList.remove('lompat', 'joget', 'gulir', 'angin'); void i.offsetWidth; i.classList.add(k); };
+let goyangKe = null; // tiga.js ikut menggoyang model 3D
+const goyang = (el, k) => goyangKe ? goyangKe(el, k) : goyangIsi(el, k);
+const goyangIsi = (el, k) => { const i = el && el.querySelector('.isi'); if (!i) return; i.classList.remove('lompat', 'joget', 'gulir', 'angin'); void i.offsetWidth; i.classList.add(k); };
 function animasi(ms, tiap, selesai) {
   const t0 = performance.now(), di = kini;
   (function f(t) { if (kini !== di) return; const k = Math.min(1, Math.max(0, (t - t0) / ms)); tiap(k); if (k < 1) requestAnimationFrame(f); else if (selesai) selesai(); })(t0);
@@ -282,6 +208,7 @@ function taruhOrang(o) {
   const s = SKALA[o.u], px = o.x, py = o.y - 94 * s; // titik pinggul
   o.kursi = null; o.tidur = false; let dekat = null, jd = 150;
   for (const f of perabot) {
+    if (window.TIGA && TIGA.jauh && TIGA.jauh(o, f)) continue;
     if (f.m.luncur && px < f.kiri + 230 && px > f.kiri - 60 && o.y < f.y + 30) return luncur(o, f);
     if (f.m.tidur && px > f.kiri + 30 && px < f.kiri + 470 && o.y > f.atas - 20 && o.y < f.y - 10 && !diSini().some(q => q !== o && q.kursi === f.id)) {
       o.pose = 'berdiri'; o.tidur = true; o.kursi = f.id; o.x = f.kiri + 30 + 200 * s; o.y = f.atas + f.m.tidur[1]; f.st.tidur = 1; gambarPerabot(f); Suara.main('ngorok'); return selesaiTaruh(o);
@@ -347,6 +274,7 @@ function makan(b, x, y, el, siap) {
   simpan();
 }
 function lepasBenda(b, ev) {
+  if (Koin.bayar(b)) return;
   const m = BENDA[b.j], cx = b.x, cy = b.y - m.h / 2;
   if (ev && UI.kenaTas(ev)) { if (S.tas.length < 24) { hapusBenda(b); S.tas.push({ id: b.id, j: b.j, p: b.p }); Suara.main('tutup'); UI.tas(); return simpan(); } }
   // mulut & kepala
@@ -450,6 +378,7 @@ function ketukPerabot(f, x) {
         if (st.penuh) { st.penuh = st.air = 0; Suara.main('siram'); } else { st.air = 1; Suara.main('air'); nanti(900, () => { st.penuh = 1; st.air = 0; gb(); Suara.main('busa'); percik(f.x, f.atas + 90, 'busa', 8); }); }
       } else { st.air = !st.air; if (st.air) { Suara.main('air'); nanti(3000, () => { st.air = 0; gb(); }); } }
       return gb();
+    case 'kerja': return Kerja.mulai();
     case 'siram': Suara.main('siram'); return percik(f.x, f.atas + 160, 'air', 4);
     case 'putar': if (st.putar) return; st.putar = 1; Suara.main('blender'); gb(); return nanti(2600, () => { st.putar = 0; gb(); Suara.main('senang'); });
     case 'nasi': Suara.main('senang'); percik(f.x, f.atas, 'asap', 3); return jatuhkan(tambahBenda('nasi', f.x + 110, f.y - 20));
@@ -493,7 +422,7 @@ function mulaiSeret(J) {
       const o = J.pemilik, isi = [...o.pg]; isi[J.i] = null; ubahO(o, { pg: isi });
       const m = BENDA[b.j]; b.x = J.wx; b.y = J.wy + m.h / 2; daftar().push(b); pasangBenda(b); J.pemilik = null;
     } else {
-      const f = b.d && perabot.find(q => q.id === b.d);
+      const f = b.d && perabot.find(q => q.id === b.d); Koin.diambil(b, f);
       if (f && f.m.sumber) { // rak: barang yang diambil muncul lagi
         const s = (f.m.isi || []).find(([j, ix, iy]) => j === b.j && Math.abs(f.kiri + ix - b.x) < 34 && Math.abs(f.atas + iy - b.y) < 20);
         if (s) { const di = kini; setTimeout(() => { if (kini === di) isiUlang(f); }, 900); }
@@ -513,11 +442,11 @@ function pindah(J) {
   if (!J.seret || J.n === 'pan') return;
   const wx = J.x / skala + kam, wy = J.y / skala, o = J.o;
   o.x = Math.max(20, Math.min(lebar - 20, wx + J.dx)); o.y = Math.max(60, Math.min(930, wy + J.dy));
-  if (J.n === 'benda') { letakBenda(o); elB.get(o.id).style.zIndex = 99500; saatDiseret(J); } else letakOrang(o, Math.max(-16, Math.min(16, (J.vx || 0) * .8)));
+  if (J.n === 'benda') { Koin.label(o, J.ev); letakBenda(o); elB.get(o.id).style.zIndex = 99500; saatDiseret(J); } else letakOrang(o, Math.max(-16, Math.min(16, (J.vx || 0) * .8)));
 }
 elD.addEventListener('pointermove', e => {
   const J = jari.get(e.pointerId); if (!J) return;
-  const dx = e.clientX - J.x; J.vx = (J.vx || 0) * .6 + dx * .4; J.x = e.clientX; J.y = e.clientY;
+  const dx = e.clientX - J.x; J.vx = (J.vx || 0) * .6 + dx * .4; J.x = e.clientX; J.y = e.clientY; J.ev = e;
   if (!J.seret && Math.hypot(J.x - J.x0, J.y - J.y0) > 9) { if (J.n === 'perabot') J.n = 'pan'; if (J.n === 'pan') J.seret = true; else mulaiSeret(J); }
   if (!J.seret) return;
   if (J.n === 'pan') { geser(-dx / skala); laju = -dx / skala; } else pindah(J);
@@ -549,7 +478,7 @@ function putaran(t) {
   const dt = Math.min(.05, (t - tLalu) / 1000); tLalu = t;
   if (!kini) return;
   if (Math.abs(laju) > .3 && ![...jari.values()].some(J => J.n === 'pan')) { geser(laju); laju *= .93; }
-  jari.forEach(J => { // seret ke pinggir layar = kamera ikut
+  if (!TIGAon()) jari.forEach(J => { // seret ke pinggir layar = kamera ikut
     if (!J.seret || J.n === 'pan') return; const p = Math.min(90, innerWidth * .1), d = J.x < p ? J.x - p : J.x > innerWidth - p ? J.x - innerWidth + p : 0;
     if (d) { geser(d / p * 900 * dt); pindah(J); }
   });
